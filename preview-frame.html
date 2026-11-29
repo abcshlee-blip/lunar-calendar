@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Lunar Calendar 미리보기(크기 확인용)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #cfd4dc; }
+  #frame { border: 0; display: block; background: #fff; }
+  #label { font: 14px/1.4 monospace; color: #334155; padding: 6px 8px; }
+</style>
+</head>
+<body>
+<div id="label">preview</div>
+<iframe id="frame" src="./index.html?preview=1"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = Math.max(240, Math.min(1600, Number(q.get('w')) || 390));
+  const h = Math.max(400, Math.min(1400, Number(q.get('h')) || 844));
+  const f = document.getElementById('frame');
+  f.width = w;
+  f.height = h;
+  document.getElementById('label').textContent = `미리보기 ${w} x ${h} (Lunar Calendar v3)`;
+</script>
+</body>
+</html>
