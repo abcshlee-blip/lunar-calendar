@@ -25,5 +25,5 @@ https://abcshlee-blip.github.io/lunar-calendar/
 
 ## 수정할 때
 
-`index.html` 을 고친 뒤 `sw.js` 의 `CACHE` 이름을 `lunar-calendar-v2` 처럼 올리면
+`index.html` 을 고친 뒤 `sw.js` 의 `CACHE` 이름을 `lunar-calendar-v3` 처럼 올리면
 설치된 기기도 새 화면을 받습니다. (페이지는 네트워크 우선이라 인터넷이 있으면 바로 반영됩니다.)
