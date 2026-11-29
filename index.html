@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <meta name="description" content="음력 날짜·간지·24절기·공휴일을 한눈에 보고 일정을 적는 한국형 달력" />
+  <meta name="description" content="음력 날짜·간지·24절기·공휴일·기념일을 한눈에 보는 한국형 달력" />
   <title>Lunar Calendar</title>
   <script src="./vendor/tailwindcss-3.4.17.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -120,14 +120,8 @@
       </button>
     </div>
 
-    <!-- Right Action Buttons: Add Event + Today -->
+    <!-- Right Action Button: Today -->
     <div class="flex items-center gap-1.5 sm:gap-2.5">
-      <button id="quickAddBtn" type="button" aria-label="일정 추가" title="선택한 날짜에 일정 추가"
-        class="p-2 rounded-lg hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
-        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-      </button>
       <button id="todayBtn" type="button" aria-label="오늘로 이동" title="오늘로 이동"
         class="relative w-10 h-10 sm:w-12 sm:h-12 rounded-lg border-2 border-white/85 flex flex-col items-center justify-center hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
         <span class="text-[10px] sm:text-xs leading-none font-bold tracking-tighter opacity-90">오늘</span>
@@ -150,25 +144,12 @@
   <!-- Full-Screen 6x7 Calendar Grid -->
   <main id="calendarGrid" class="flex-1 min-h-0 calendar-grid bg-white"></main>
 
-  <!-- Ad-Free Bottom Schedule & Detail Bar -->
-  <section aria-label="선택한 날짜 일정"
-    class="shrink-0 border-t border-gray-200 bg-slate-50 px-3 sm:px-6 py-1.5 sm:py-2.5 flex flex-col gap-1.5 max-h-[24dvh] min-h-[58px]">
-    <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-2 min-w-0 flex-wrap">
-        <span id="selectedDateLabel" class="text-sm sm:text-base font-bold text-gray-900"></span>
-        <span id="selectedLunarLabel" class="text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full"></span>
-        <span id="selectedSpecialBadge" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full"></span>
-      </div>
-      <button id="openAddModalBtn" type="button"
-        class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#3B2EB6] text-white text-xs sm:text-sm font-semibold hover:bg-[#31259d] active:scale-[0.98] transition-all">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        일정 추가
-      </button>
-    </div>
-
-    <div id="scheduleList" class="flex-1 overflow-y-auto scrollbar-thin space-y-1.5"></div>
+  <!-- Ad-Free Bottom Selected-Date Info Bar -->
+  <section aria-label="선택한 날짜 정보"
+    class="shrink-0 border-t border-gray-200 bg-slate-50 px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-center gap-x-2 gap-y-1 flex-wrap">
+    <span id="selectedDateLabel" class="text-sm sm:text-base font-bold text-gray-900"></span>
+    <span id="selectedLunarLabel" class="text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full"></span>
+    <span id="selectedSpecialBadge" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full"></span>
   </section>
 
   <!-- Slide-over Menu Drawer -->
@@ -225,15 +206,6 @@
         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5">이번 달 주요 날짜</h3>
         <ul id="monthHighlightsList" class="space-y-1.5 text-xs text-gray-700"></ul>
       </div>
-
-      <!-- Data Management -->
-      <div class="border-t border-gray-100 pt-5">
-        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">데이터 관리</h3>
-        <button id="clearAllEventsBtn" type="button"
-          class="w-full py-2 px-3 rounded-lg border border-red-200 text-red-600 font-semibold hover:bg-red-50 transition-colors">
-          저장된 일정 모두 삭제
-        </button>
-      </div>
     </div>
   </aside>
 
@@ -255,58 +227,6 @@
           <button id="pickerYearNext" type="button" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold">▶</button>
         </div>
         <div id="pickerMonthGrid" class="grid grid-cols-4 gap-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add Schedule Modal -->
-  <div id="addEventModal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
-      <div class="bg-[#3B2EB6] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 id="addModalTitle" class="font-bold text-base">일정 추가</h3>
-        <button id="closeAddModalBtn" type="button" class="p-1 rounded hover:bg-white/15">✕</button>
-      </div>
-      <form id="addEventForm" class="p-5 space-y-4">
-        <div>
-          <label for="eventTitleInput" class="block text-xs font-bold text-gray-600 mb-1">일정 제목</label>
-          <input id="eventTitleInput" type="text" required maxlength="60" placeholder="예: 병원 예약, 가족 모임"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3B2EB6]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="eventTimeInput" class="block text-xs font-bold text-gray-600 mb-1">시간 (선택)</label>
-            <input id="eventTimeInput" type="time"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3B2EB6]" />
-          </div>
-          <div>
-            <label for="eventColorInput" class="block text-xs font-bold text-gray-600 mb-1">색상</label>
-            <select id="eventColorInput"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3B2EB6]">
-              <option value="indigo">보라 (기본)</option>
-              <option value="rose">빨강 (중요)</option>
-              <option value="emerald">초록 (개인)</option>
-              <option value="amber">주황 (약속)</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button id="cancelAddModalBtn" type="button"
-            class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100">취소</button>
-          <button type="submit"
-            class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#3B2EB6] text-white hover:bg-[#31259d]">저장</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- In-page Confirm Modal -->
-  <div id="confirmModal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-5 space-y-4">
-      <h3 class="font-bold text-base text-gray-900">일정 전체 삭제</h3>
-      <p class="text-sm text-gray-600">저장된 모든 개인 일정을 삭제할까요? 이 작업은 되돌릴 수 없습니다.</p>
-      <div class="flex justify-end gap-2">
-        <button id="confirmCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100">취소</button>
-        <button id="confirmOkBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-700">삭제</button>
       </div>
     </div>
   </div>
@@ -518,23 +438,9 @@
       return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
 
-    // Storage helpers
-    const STORAGE_KEY = 'kr_lunar_calendar_events_v1';
+    // Storage helpers (display preferences only)
     const PREFS_KEY = 'kr_lunar_calendar_prefs_v1';
 
-    function loadEvents() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch {
-        return {};
-      }
-    }
-    function saveEvents(events) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-      } catch {}
-    }
     function loadPrefs() {
       try {
         const raw = localStorage.getItem(PREFS_KEY);
@@ -556,16 +462,8 @@
       viewYear: todayInfo.year,
       viewMonth: todayInfo.month,
       selectedISO: formatISO(todayInfo.year, todayInfo.month, todayInfo.day),
-      events: loadEvents(),
       prefs: loadPrefs(),
       pickerYear: todayInfo.year
-    };
-
-    const COLOR_CLASSES = {
-      indigo: { dot: 'bg-[#3B2EB6]', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
-      rose: { dot: 'bg-rose-500', badge: 'bg-rose-50 text-rose-800 border-rose-200' },
-      emerald: { dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-      amber: { dot: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800 border-amber-200' }
     };
 
     // DOM References
@@ -577,7 +475,6 @@
     const selectedDateLabel = document.getElementById('selectedDateLabel');
     const selectedLunarLabel = document.getElementById('selectedLunarLabel');
     const selectedSpecialBadge = document.getElementById('selectedSpecialBadge');
-    const scheduleList = document.getElementById('scheduleList');
 
     // Initialize today icon number
     todayIconNum.textContent = todayInfo.day;
@@ -633,7 +530,6 @@
         const special = getKoreanSpecialDay(cy, cm, cd, lunar);
         const isToday = iso === todayISO;
         const isSelected = iso === state.selectedISO;
-        const dayEvents = state.events[iso] || [];
 
         // Determine day number color
         let numColor = 'text-gray-900';
@@ -662,22 +558,12 @@
           tagHtml = `<div class="tag-txt font-medium text-[#3B2EB6] truncate w-full text-center leading-tight">${special.memorialName}</div>`;
         }
 
-        let dotsHtml = '';
-        if (dayEvents.length > 0) {
-          const dots = dayEvents.slice(0, 3).map(ev => {
-            const c = COLOR_CLASSES[ev.color] || COLOR_CLASSES.indigo;
-            return `<span class="w-1.5 h-1.5 rounded-full ${c.dot}"></span>`;
-          }).join('');
-          dotsHtml = `<div class="flex items-center justify-center gap-0.5 mt-0.5">${dots}</div>`;
-        }
-
         cells.push(`
           <button type="button" data-iso="${iso}" data-year="${cy}" data-month="${cm}"
             class="relative border-r border-b border-gray-100 px-1 py-0.5 sm:py-1 flex flex-col items-center justify-center hover:bg-slate-50 transition-colors focus:outline-none overflow-hidden ${todayClass} ${selectedClass} ${opacityClass}">
             <span class="day-num font-bold leading-none ${numColor}">${cd}</span>
             ${lunarText ? `<span class="lunar-txt text-gray-600 font-medium mt-0.5 leading-none">${lunarText}</span>` : ''}
             ${tagHtml ? `<div class="mt-0.5 w-full px-0.5">${tagHtml}</div>` : ''}
-            ${dotsHtml}
           </button>
         `);
       }
@@ -716,28 +602,6 @@
       } else {
         selectedSpecialBadge.className = 'hidden';
       }
-
-      const dayEvents = state.events[state.selectedISO] || [];
-      if (dayEvents.length === 0) {
-        scheduleList.innerHTML = `<p class="text-gray-400 text-sm sm:text-base py-1">오늘 일정이 없습니다..</p>`;
-        return;
-      }
-
-      scheduleList.innerHTML = dayEvents.map(ev => {
-        const c = COLOR_CLASSES[ev.color] || COLOR_CLASSES.indigo;
-        const doneStyle = ev.done ? 'line-through opacity-55' : '';
-        return `
-          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border ${c.badge}">
-            <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-              <input type="checkbox" data-toggle-id="${ev.id}" ${ev.done ? 'checked' : ''} class="w-4 h-4 accent-[#3B2EB6]" />
-              ${ev.time ? `<span class="text-xs font-bold shrink-0">${ev.time}</span>` : ''}
-              <span class="text-sm font-medium truncate ${doneStyle}">${escapeHtml(ev.title)}</span>
-            </label>
-            <button type="button" data-delete-id="${ev.id}" aria-label="일정 삭제"
-              class="text-xs px-2 py-0.5 rounded hover:bg-black/10 font-semibold shrink-0">삭제</button>
-          </div>
-        `;
-      }).join('');
     }
 
     function renderMonthHighlights() {
@@ -767,12 +631,6 @@
         : '<li class="text-gray-400">표시할 주요 기념일·절기가 없습니다.</li>';
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
     function changeMonth(delta) {
       const next = new Date(state.viewYear, state.viewMonth - 1 + delta, 1);
       if (next.getFullYear() < 1900 || next.getFullYear() > 2100) return;
@@ -781,7 +639,7 @@
       renderCalendar();
     }
 
-    // Grid cell click & double-click
+    // Grid cell click
     calendarGrid.addEventListener('click', e => {
       const btn = e.target.closest('button[data-iso]');
       if (!btn) return;
@@ -793,38 +651,6 @@
         state.viewYear = cy;
         state.viewMonth = cm;
       }
-      renderCalendar();
-    });
-
-    calendarGrid.addEventListener('dblclick', e => {
-      const btn = e.target.closest('button[data-iso]');
-      if (!btn) return;
-      state.selectedISO = btn.dataset.iso;
-      openAddModal();
-    });
-
-    // Schedule list actions (toggle & delete)
-    scheduleList.addEventListener('change', e => {
-      const id = e.target.dataset.toggleId;
-      if (!id) return;
-      const arr = state.events[state.selectedISO] || [];
-      const item = arr.find(x => x.id === id);
-      if (item) {
-        item.done = !item.done;
-        saveEvents(state.events);
-        renderSelectedPanel();
-      }
-    });
-
-    scheduleList.addEventListener('click', e => {
-      const id = e.target.dataset.deleteId;
-      if (!id) return;
-      const arr = state.events[state.selectedISO] || [];
-      state.events[state.selectedISO] = arr.filter(x => x.id !== id);
-      if (state.events[state.selectedISO].length === 0) {
-        delete state.events[state.selectedISO];
-      }
-      saveEvents(state.events);
       renderCalendar();
     });
 
@@ -964,68 +790,6 @@
       state.viewMonth = Number(btn.dataset.pickMonth);
       pickerModal.classList.add('hidden');
       pickerModal.classList.remove('flex');
-      renderCalendar();
-    });
-
-    // Add Event Modal
-    const addEventModal = document.getElementById('addEventModal');
-    const addEventForm = document.getElementById('addEventForm');
-    const eventTitleInput = document.getElementById('eventTitleInput');
-    const eventTimeInput = document.getElementById('eventTimeInput');
-    const eventColorInput = document.getElementById('eventColorInput');
-
-    function openAddModal() {
-      document.getElementById('addModalTitle').textContent = `${state.selectedISO} 일정 추가`;
-      eventTitleInput.value = '';
-      eventTimeInput.value = '';
-      eventColorInput.value = 'indigo';
-      addEventModal.classList.remove('hidden');
-      addEventModal.classList.add('flex');
-      setTimeout(() => eventTitleInput.focus(), 50);
-    }
-    function closeAddModal() {
-      addEventModal.classList.add('hidden');
-      addEventModal.classList.remove('flex');
-    }
-    document.getElementById('quickAddBtn').addEventListener('click', openAddModal);
-    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
-    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
-    document.getElementById('cancelAddModalBtn').addEventListener('click', closeAddModal);
-
-    addEventForm.addEventListener('submit', e => {
-      e.preventDefault();
-      const title = eventTitleInput.value.trim();
-      if (!title) return;
-      if (!state.events[state.selectedISO]) state.events[state.selectedISO] = [];
-      state.events[state.selectedISO].push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        title,
-        time: eventTimeInput.value || '',
-        color: eventColorInput.value,
-        done: false
-      });
-      state.events[state.selectedISO].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
-      saveEvents(state.events);
-      closeAddModal();
-      renderCalendar();
-    });
-
-    // Clear all events with in-page confirm modal
-    const confirmModal = document.getElementById('confirmModal');
-    document.getElementById('clearAllEventsBtn').addEventListener('click', () => {
-      confirmModal.classList.remove('hidden');
-      confirmModal.classList.add('flex');
-    });
-    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
-      confirmModal.classList.add('hidden');
-      confirmModal.classList.remove('flex');
-    });
-    document.getElementById('confirmOkBtn').addEventListener('click', () => {
-      state.events = {};
-      saveEvents(state.events);
-      confirmModal.classList.add('hidden');
-      confirmModal.classList.remove('flex');
-      closeDrawer();
       renderCalendar();
     });
 

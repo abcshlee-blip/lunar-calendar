@@ -1,7 +1,7 @@
 {
   "name": "Lunar Calendar",
   "short_name": "음력달력",
-  "description": "음력 날짜·간지·24절기·공휴일을 한눈에 보고 일정을 적는 한국형 달력 (by 이성현)",
+  "description": "음력 날짜·간지·24절기·공휴일·기념일을 한눈에 보는 한국형 달력 (by 이성현)",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
