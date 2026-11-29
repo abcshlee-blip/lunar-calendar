@@ -60,14 +60,17 @@
       background: #cbd5e1;
       border-radius: 9999px;
     }
+    .lunar-txt { white-space: nowrap; }
     @media (max-width: 640px) {
-      .day-num { font-size: clamp(1.35rem, min(5.6vw, 4.0dvh), 1.95rem); }
-      .lunar-txt { font-size: clamp(0.6rem, min(2.3vw, 1.35dvh), 0.72rem); }
+      .day-num { font-size: clamp(1.55rem, min(6.6vw, 4.6dvh), 2.3rem); }
+      .lunar-txt { font-size: clamp(0.75rem, min(3.0vw, 1.8dvh), 0.95rem); }
+      .lunar-txt.is-long { font-size: clamp(0.64rem, min(2.6vw, 1.6dvh), 0.82rem); }
       .tag-txt { font-size: clamp(0.56rem, min(2.1vw, 1.2dvh), 0.66rem); }
     }
     @media (min-width: 641px) {
-      .day-num { font-size: clamp(1.5rem, min(3.8vw, 4.3dvh), 2.85rem); }
-      .lunar-txt { font-size: clamp(0.64rem, min(1.4vw, 1.45dvh), 0.84rem); }
+      .day-num { font-size: clamp(1.75rem, min(4.3vw, 4.9dvh), 3.3rem); }
+      .lunar-txt { font-size: clamp(0.82rem, min(1.85vw, 2.0dvh), 1.12rem); }
+      .lunar-txt.is-long { font-size: clamp(0.7rem, min(1.55vw, 1.7dvh), 0.95rem); }
       .tag-txt { font-size: clamp(0.58rem, min(1.25vw, 1.25dvh), 0.74rem); }
     }
     .font-handwriting {
@@ -545,8 +548,9 @@
 
         let lunarText = '';
         if (state.prefs.showLunar && lunar) {
-          lunarText = `${lunar.isLeap ? '윤' : ''}${lunar.month}. ${lunar.day}`;
+          lunarText = `${lunar.isLeap ? '윤' : ''}${lunar.month}.${lunar.day}`;
         }
+        const lunarLongClass = lunarText.length >= 6 ? ' is-long' : '';
 
         // Priority tag: Holiday > SolarTerm > MemorialDay
         let tagHtml = '';
@@ -560,9 +564,9 @@
 
         cells.push(`
           <button type="button" data-iso="${iso}" data-year="${cy}" data-month="${cm}"
-            class="relative border-r border-b border-gray-100 px-1 py-0.5 sm:py-1 flex flex-col items-center justify-center hover:bg-slate-50 transition-colors focus:outline-none overflow-hidden ${todayClass} ${selectedClass} ${opacityClass}">
+            class="relative border-r border-b border-gray-100 px-0.5 py-0.5 sm:py-1 flex flex-col items-center justify-center hover:bg-slate-50 transition-colors focus:outline-none overflow-hidden ${todayClass} ${selectedClass} ${opacityClass}">
             <span class="day-num font-bold leading-none ${numColor}">${cd}</span>
-            ${lunarText ? `<span class="lunar-txt text-gray-600 font-medium mt-0.5 leading-none">${lunarText}</span>` : ''}
+            ${lunarText ? `<span class="lunar-txt${lunarLongClass} text-gray-600 font-medium mt-0.5 leading-none">${lunarText}</span>` : ''}
             ${tagHtml ? `<div class="mt-0.5 w-full px-0.5">${tagHtml}</div>` : ''}
           </button>
         `);
