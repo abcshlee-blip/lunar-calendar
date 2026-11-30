@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="description" content="음력 날짜·간지·24절기·공휴일·기념일을 한눈에 보는 한국형 달력" />
+  <meta name="app-version" content="v5" />
   <title>Lunar Calendar</title>
   <script src="./vendor/tailwindcss-3.4.17.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -76,59 +77,90 @@
     .font-handwriting {
       font-family: 'Caveat', 'Nanum Pen Script', cursive;
     }
+    /* 상단 제목: 좁은 커버화면에서도 한 줄 유지 */
+    .app-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.75rem;
+      min-height: 2.75rem;
+      overflow: hidden;
+    }
+    .app-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.28em;
+      margin: 0;
+      font-size: clamp(1.5rem, 8.9vw, 2.25rem);
+      line-height: 1.1;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+      max-width: 100%;
+    }
+    .app-title-sub {
+      font-size: 0.66em;
+      font-weight: 600;
+      color: #4b5563;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) {
+      .app-title-bar { padding: 0.75rem 1rem; min-height: 3.5rem; }
+      .app-title { font-size: clamp(2.25rem, 5.6vw, 3rem); }
+    }
   </style>
 </head>
 <body class="flex flex-col w-screen h-[100dvh] bg-white">
 
   <!-- App Top Title -->
-  <div class="shrink-0 bg-white text-gray-900 py-2 sm:py-3 px-4 flex items-baseline justify-center border-b border-gray-100 select-none">
-    <h1 class="font-handwriting text-4xl sm:text-5xl font-bold tracking-wide leading-none">
-      Lunar Calendar
-      <span class="text-2xl sm:text-3xl font-semibold text-gray-600 ml-1.5">by 이성현</span>
+  <div class="app-title-bar shrink-0 bg-white text-gray-900 border-b border-gray-100 select-none">
+    <h1 class="app-title font-handwriting font-bold">
+      <span>Lunar Calendar</span>
+      <span class="app-title-sub">by 이성현</span>
     </h1>
   </div>
 
   <!-- Top Header Bar (Matches screenshot indigo-purple header, full-width) -->
-  <header class="shrink-0 bg-[#3B2EB6] text-white h-16 sm:h-20 px-3 sm:px-6 flex items-center justify-between shadow-md z-20">
-    <div class="flex items-center gap-2">
+  <header class="shrink-0 bg-[#3B2EB6] text-white h-16 sm:h-20 px-2 sm:px-6 flex items-center justify-between shadow-md z-20">
+    <div class="flex items-center shrink-0">
       <button id="menuBtn" type="button" aria-label="메뉴 열기"
-        class="p-2 rounded-lg hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
-        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        class="p-1.5 sm:p-2 rounded-lg hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
+        <svg class="w-5 h-5 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
     </div>
 
     <!-- Center Month/Year & Ganji Navigation -->
-    <div class="flex items-center gap-3 sm:gap-8">
+    <div class="flex items-center justify-center gap-0.5 sm:gap-8 min-w-0">
       <button id="prevMonthBtn" type="button" aria-label="이전 달"
-        class="p-2 sm:p-2.5 rounded-full hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
-        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        class="shrink-0 p-1.5 sm:p-2.5 rounded-full hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
+        <svg class="w-5 h-5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
 
       <button id="yearMonthBtn" type="button"
-        class="flex items-baseline gap-2.5 sm:gap-3.5 px-3 py-1.5 rounded-lg hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
-        <span id="headerYear" class="text-xl sm:text-2xl font-semibold tracking-tight opacity-95">2026</span>
-        <span id="headerMonth" class="text-3xl sm:text-5xl font-extrabold leading-none">11</span>
-        <span id="headerGanji" class="text-lg sm:text-2xl font-semibold opacity-95">병오년</span>
+        class="shrink-0 flex items-baseline gap-1 sm:gap-3.5 px-1.5 sm:px-3 py-1.5 rounded-lg whitespace-nowrap hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
+        <span id="headerYear" class="text-base sm:text-2xl font-semibold tracking-tight opacity-95 whitespace-nowrap">2026</span>
+        <span id="headerMonth" class="text-2xl sm:text-5xl font-extrabold leading-none whitespace-nowrap">11</span>
+        <span id="headerGanji" class="text-sm sm:text-2xl font-semibold opacity-95 whitespace-nowrap">병오년</span>
       </button>
 
       <button id="nextMonthBtn" type="button" aria-label="다음 달"
-        class="p-2 sm:p-2.5 rounded-full hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
-        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        class="shrink-0 p-1.5 sm:p-2.5 rounded-full hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
+        <svg class="w-5 h-5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
         </svg>
       </button>
     </div>
 
     <!-- Right Action Button: Today -->
-    <div class="flex items-center gap-1.5 sm:gap-2.5">
+    <div class="flex items-center shrink-0">
       <button id="todayBtn" type="button" aria-label="오늘로 이동" title="오늘로 이동"
-        class="relative w-10 h-10 sm:w-12 sm:h-12 rounded-lg border-2 border-white/85 flex flex-col items-center justify-center hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
-        <span class="text-[10px] sm:text-xs leading-none font-bold tracking-tighter opacity-90">오늘</span>
-        <span id="todayIconNum" class="text-sm sm:text-base leading-none font-extrabold mt-0.5">29</span>
+        class="relative w-9 h-9 sm:w-12 sm:h-12 rounded-lg border-2 border-white/85 flex flex-col items-center justify-center hover:bg-white/15 active:bg-white/25 transition-colors focus:outline-none">
+        <span class="text-[9px] sm:text-xs leading-none font-bold tracking-tighter opacity-90">오늘</span>
+        <span id="todayIconNum" class="text-[13px] sm:text-base leading-none font-extrabold mt-0.5">29</span>
       </button>
     </div>
   </header>
