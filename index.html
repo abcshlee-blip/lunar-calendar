@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="description" content="음력 날짜·간지·24절기·공휴일·기념일을 한눈에 보는 한국형 달력" />
-  <meta name="app-version" content="v6" />
+  <meta name="app-version" content="v7" />
   <title>Lunar Calendar</title>
   <script src="./vendor/tailwindcss-3.4.17.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -830,14 +830,13 @@
     });
 
     // Mouse wheel / trackpad: scroll down = next month, up = previous month
-    const WHEEL_THRESHOLD = 40;   // 한 번 넘기기 위한 최소 누적 거리(px)
-    const WHEEL_GAP_MS = 250;     // 이 시간 이상 조용하면 새로운 휠 동작으로 본다
-    const WHEEL_COOLDOWN_MS = 300; // 연속 동작에서 달이 여러 번 넘어가지 않도록
-    let wheelGestureOn = false;
-    let wheelConsumed = false;   // 한 번의 휠 동작당 달 이동은 한 번만
-    let wheelAccum = 0;
+    const WHEEL_STEP = 4;           // 첫 이벤트에서 바로 반응하는 문턱(px) — 일반 마우스 휠 한 칸이면 충분
+    const WHEEL_IDLE_MS = 120;      // 이만큼 조용했다가 다시 굴리면 새 제스처(반대 방향 전환)로 본다
+    const WHEEL_COOLDOWN_MS = 140;  // 한 달 넘긴 뒤 이 시간만 중복 입력을 흘려보낸다
     let wheelLastAt = 0;
     let wheelLastNavAt = 0;
+    let wheelLastDir = 0;
+    let wheelAccum = 0;             // 아주 작은 델타가 연달아 오는 마우스·트랙패드용 보조 누적
 
     function isOverlayOpen() {
       const pickerOpen = pickerModal && !pickerModal.classList.contains('hidden');
@@ -847,36 +846,39 @@
 
     window.addEventListener('wheel', e => {
       if (e.ctrlKey || e.metaKey) return;          // 브라우저 확대/축소는 그대로
-      if (isOverlayOpen()) {                        // 모달·서랍이 열려 있으면 넘기지 않음
-        wheelGestureOn = false;
-        wheelAccum = 0;
-        return;
-      }
-
-      const now = performance.now();
-      if (!wheelGestureOn || now - wheelLastAt > WHEEL_GAP_MS) {
-        wheelGestureOn = true;
-        wheelConsumed = false;
-        wheelAccum = 0;
-      }
-      wheelLastAt = now;
+      if (isOverlayOpen()) return;                  // 모달·서랍이 열려 있으면 넘기지 않음(그 안 스크롤은 그대로)
 
       // 가로 스크롤(좌우 트랙패드 제스처)은 무시
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
       // deltaMode 보정: 0=px, 1=line, 2=page
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1;
-      wheelAccum += e.deltaY * unit;
-      if (wheelConsumed) return;
-      if (Math.abs(wheelAccum) < WHEEL_THRESHOLD) return;
+      const dy = e.deltaY * unit;
+      if (dy === 0) return;
+
+      // 달력이 화면을 가득 채우므로 휠은 페이지 스크롤에 쓰지 않는다(뒤에서 튀는 스크롤 방지)
+      e.preventDefault();
+
+      const now = performance.now();
+      const dir = dy > 0 ? 1 : -1;
+
+      // 방향이 바뀌거나 잠시 멈췄다가 다시 굴리면 누적·쿨다운을 새로 시작
+      if (dir !== wheelLastDir || now - wheelLastAt > WHEEL_IDLE_MS) {
+        wheelAccum = 0;
+        if (dir !== wheelLastDir && now - wheelLastAt > WHEEL_IDLE_MS) wheelLastNavAt = 0;
+      }
+      wheelLastDir = dir;
+      wheelLastAt = now;
+
+      // 일반 마우스 휠 한 칸은 첫 이벤트에서 바로 문턱을 넘어 즉시 반응
+      wheelAccum += dy;
+      if (Math.abs(wheelAccum) < WHEEL_STEP) return;
       if (now - wheelLastNavAt < WHEEL_COOLDOWN_MS) return;
 
       wheelLastNavAt = now;
-      wheelConsumed = true;
-      const dir = wheelAccum > 0 ? 1 : -1;
       wheelAccum = 0;
       changeMonth(dir);
-    }, { passive: true });
+    }, { passive: false });
 
     // Initial render
     renderCalendar();
