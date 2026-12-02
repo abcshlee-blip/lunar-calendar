@@ -1,5 +1,5 @@
 /* 음력 달력(Lunar Calendar) — 오프라인 우선 Service Worker */
-const CACHE = 'lunar-calendar-v7';
+const CACHE = 'lunar-calendar-v8';
 const CORE = [
   './',
   './index.html',
