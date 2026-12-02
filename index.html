@@ -834,6 +834,7 @@
     const WHEEL_GAP_MS = 250;     // 이 시간 이상 조용하면 새로운 휠 동작으로 본다
     const WHEEL_COOLDOWN_MS = 300; // 연속 동작에서 달이 여러 번 넘어가지 않도록
     let wheelGestureOn = false;
+    let wheelConsumed = false;   // 한 번의 휠 동작당 달 이동은 한 번만
     let wheelAccum = 0;
     let wheelLastAt = 0;
     let wheelLastNavAt = 0;
@@ -855,6 +856,7 @@
       const now = performance.now();
       if (!wheelGestureOn || now - wheelLastAt > WHEEL_GAP_MS) {
         wheelGestureOn = true;
+        wheelConsumed = false;
         wheelAccum = 0;
       }
       wheelLastAt = now;
@@ -865,10 +867,12 @@
       // deltaMode 보정: 0=px, 1=line, 2=page
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1;
       wheelAccum += e.deltaY * unit;
+      if (wheelConsumed) return;
       if (Math.abs(wheelAccum) < WHEEL_THRESHOLD) return;
       if (now - wheelLastNavAt < WHEEL_COOLDOWN_MS) return;
 
       wheelLastNavAt = now;
+      wheelConsumed = true;
       const dir = wheelAccum > 0 ? 1 : -1;
       wheelAccum = 0;
       changeMonth(dir);
