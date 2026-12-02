@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="description" content="음력 날짜·간지·24절기·공휴일·기념일을 한눈에 보는 한국형 달력" />
-  <meta name="app-version" content="v5" />
+  <meta name="app-version" content="v6" />
   <title>Lunar Calendar</title>
   <script src="./vendor/tailwindcss-3.4.17.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -828,6 +828,51 @@
       pickerModal.classList.remove('flex');
       renderCalendar();
     });
+
+    // Mouse wheel / trackpad: scroll down = next month, up = previous month
+    const WHEEL_THRESHOLD = 40;   // 한 번 넘기기 위한 최소 누적 거리(px)
+    const WHEEL_GAP_MS = 250;     // 이 시간 이상 조용하면 새로운 휠 동작으로 본다
+    const WHEEL_COOLDOWN_MS = 300; // 연속 동작에서 달이 여러 번 넘어가지 않도록
+    let wheelGestureOn = false;
+    let wheelAccum = 0;
+    let wheelLastAt = 0;
+    let wheelLastNavAt = 0;
+
+    function isOverlayOpen() {
+      const pickerOpen = pickerModal && !pickerModal.classList.contains('hidden');
+      const drawerOpen = menuDrawer && !menuDrawer.classList.contains('-translate-x-full');
+      return pickerOpen || drawerOpen;
+    }
+
+    window.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey) return;          // 브라우저 확대/축소는 그대로
+      if (isOverlayOpen()) {                        // 모달·서랍이 열려 있으면 넘기지 않음
+        wheelGestureOn = false;
+        wheelAccum = 0;
+        return;
+      }
+
+      const now = performance.now();
+      if (!wheelGestureOn || now - wheelLastAt > WHEEL_GAP_MS) {
+        wheelGestureOn = true;
+        wheelAccum = 0;
+      }
+      wheelLastAt = now;
+
+      // 가로 스크롤(좌우 트랙패드 제스처)은 무시
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+      // deltaMode 보정: 0=px, 1=line, 2=page
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1;
+      wheelAccum += e.deltaY * unit;
+      if (Math.abs(wheelAccum) < WHEEL_THRESHOLD) return;
+      if (now - wheelLastNavAt < WHEEL_COOLDOWN_MS) return;
+
+      wheelLastNavAt = now;
+      const dir = wheelAccum > 0 ? 1 : -1;
+      wheelAccum = 0;
+      changeMonth(dir);
+    }, { passive: true });
 
     // Initial render
     renderCalendar();
